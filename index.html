@@ -157,12 +157,12 @@ design(designNo);
 <div class="card"><h3>Mit Spotify verbinden</h3><p id="state"></p>
 <div>Diese Adresse bei Spotify als „Redirect URI“ eintragen:<br><code id="uri"></code></div><button id="copy">Adresse kopieren</button>
 <label>Client-ID<input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="full" id="login">Mit Spotify verbinden</button></div>
-<div class="card"><h3>Playlist laden</h3><label>Link zur Playlist<input id="pl" autocomplete="off"></label><button type="button" id="plDel">Link löschen</button><button class="full" id="load">Songs laden</button></div>
+<div class="card"><h3>Playlist laden</h3><label id="recL" hidden>Zuletzt benutzt<select id="rec"></select></label><label>Link zur Playlist<input id="pl" autocomplete="off"></label><button type="button" id="plDel">Link löschen</button><button class="full" id="load">Songs laden</button><p id="plMsg" role="status" style="margin:0;font-weight:500" hidden></p></div>
 <div class="card"><h3>Jahreszahlen prüfen</h3><p>Vergleicht jedes Jahr mit Wikipedia. Fehlt der Song dort, hilft die Musikdatenbank MusicBrainz. Von dir korrigierte Jahre bleiben.</p>
 <progress id="prog" max="1" value="0" aria-label="Fortschritt der Prüfung" hidden></progress><p id="cinfo"></p><button class="full" id="chk">Jahre prüfen</button>
 <details id="uns" hidden><summary id="unsT"></summary><div id="unsL"></div></details></div>
 <div class="card"><h3>Wo soll die Musik spielen?</h3><label>Gerät<select id="dev"></select></label><button id="devs">Geräte suchen</button><p id="dinfo" role="status" hidden></p><p><b>Sonos:</b> Spotify lässt andere Apps keine Sonos-Boxen steuern. Lass hier das Handy eingestellt und schick den Ton per AirPlay: Kontrollzentrum öffnen, bei der Musik auf das AirPlay-Symbol tippen und die Box wählen.</p></div>
-<p id="ver">Version 14</p></section></main><script>
+<p id="ver">Version 15</p></section></main><script>
 {
 const $=i=>document.getElementById(i),SEED=[{"i": "3BQHpFgAp4l80e1XslIjNI", "a": "The Beatles", "t": "Yesterday", "y": "1965"}, {"i": "6pZbFWNVNl51rCcGIuHOde", "a": "Fury In The Slaughterhouse", "t": "Won't Forget These Days", "y": "1990"}, {"i": "6Ua0gtGncAqS5nfBrgcWU9", "a": "Fury In The Slaughterhouse", "t": "Every Generation Got Its Own Disease", "y": "1993"}, {"i": "2ENexcMEMsYk0rVJigVD3i", "a": "Rihanna", "t": "Only Girl (In The World)", "y": "2010"}, {"i": "2C8ymluZHrPz34w5tfk5QD", "a": "Westernhagen", "t": "Sexy", "y": "1989"}, {"i": "5QRkWkMabF6HJmQQm2HBVX", "a": "Sportfreunde Stiller", "t": "Ein Kompliment", "y": "2002"}, {"i": "2PfEAFaaLabTXfmlV58LIj", "a": "Herbert Grönemeyer", "t": "Männer", "y": "1984"}, {"i": "4hYinIaRxdaoEFSQni6K6I", "a": "Wir sind Helden", "t": "Nur ein Wort", "y": "2005"}, {"i": "5KSzv6Ho2Xw1k61SpM3l5n", "a": "Die Toten Hosen", "t": "Wannsee", "y": "2017"}, {"i": "7A4KdLy1DXOOC5fhIdDuHz", "a": "Peter Fox", "t": "Haus am See", "y": "2008"}, {"i": "3z4ePZgAz36X90QSBT7dm1", "a": "Bosse", "t": "Schönste Zeit", "y": "2013"}, {"i": "7zPy2BuFkdUrlBQJasUC1o", "a": "Wanda", "t": "Bologna", "y": "2014"}, {"i": "1vb6REmvWiCWFkj7zHR8QE", "a": "Peter Fox", "t": "Stadtaffe", "y": "2008"}, {"i": "0eLYvViVpIkau96EI76L6z", "a": "Kraftklub", "t": "Schüsse in die Luft", "y": "2014"}, {"i": "6fw12s3vAJQAt7lbICodwC", "a": "Gloria Gaynor", "t": "I Will Survive", "y": "1978"}, {"i": "0qemIQjSxcKyf42VPfZnfa", "a": "Bee Gees", "t": "Night Fever", "y": "1977"}, {"i": "7GK2KVYH8FrTC9zehmjVMd", "a": "Anita Ward", "t": "Ring My Bell", "y": "1979"}, {"i": "0GjEhVFGZW8afUYGChu3Rr", "a": "ABBA", "t": "Dancing Queen", "y": "1976"}, {"i": "3pbtBomO4Zt5gGiqsYeiBH", "a": "Diana Ross", "t": "Upside Down", "y": "1980"}, {"i": "2IvetNzSZMH5gwjInoyr18", "a": "The Weather Girls", "t": "It's Raining Men", "y": "1982"}, {"i": "3WMbD1OyfKuwWDWMNbPQ4g", "a": "Boney M.", "t": "Daddy Cool", "y": "1976"}, {"i": "34jtsFqKNRSJFa0r6ZRqQh", "a": "Indeep", "t": "Last Night a D.J. Saved My Life", "y": "1982"}, {"i": "0ntQJM78wzOLVeCUAW7Y45", "a": "Kings of Leon", "t": "Sex on Fire", "y": "2008"}];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}};
@@ -281,16 +281,26 @@ async function wake(){if(!asleep||$('vSong').hidden)return;for(let i=0;i<4&&asle
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 if(/iPhone|iPad|Android/.test(navigator.userAgent)){$('open').href='spotify://';$('open').removeAttribute('target')}
 const clean=t=>t.replace(/\s+-\s+[^-]*\b(remaster(ed)?|version|mix|edit|soundtrack|mono|stereo|single|live)\b.*$/i,'').replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/i,'').trim()||t;
-async function load(){const m=$('pl').value.match(/playlist[/:]([A-Za-z0-9]{22})/);if(!m)return say('Das ist kein Link zu einer Spotify-Playlist.');set('pl',$('pl').value);
- $('load').disabled=true;const out=[],seen=new Set();let total=1;
+// Die letzten 5 Playlisten mit Namen, neueste zuerst
+const plId=x=>(x.match(/playlist[/:]([A-Za-z0-9]{22})/)||[])[1];
+const plName=async id=>{try{return(await api(`/playlists/${id}?fields=name`))?.name||''}catch{return''}};
+function recent(){const L=get('recent',[]),id=plId($('pl').value);$('recL').hidden=!L.length;
+ $('rec').replaceChildren(new Option('Playlist auswählen …',''),...L.map(p=>new Option(`${p.name} (${p.n} Songs)`,p.id)));$('rec').value=L.some(p=>p.id===id)?id:''}
+function remember(id,name,n){const L=get('recent',[]),old=L.find(p=>p.id===id);
+ set('recent',[{id,name:name||old?.name||'Playlist vom '+new Date().toLocaleDateString('de-DE'),n},...L.filter(p=>p.id!==id)].slice(0,5));recent()}
+// Schon vor dieser Version geladene Playlist nachtragen
+async function firstRecent(){const id=plId(get('pl','')||'');if(!tok||!id||get('recent',[]).length||!get('songs',null))return;const n=songs.length,name=await plName(id);if(name&&!get('recent',[]).length)remember(id,name,n)}
+const psay=x=>{$('plMsg').hidden=!x;$('plMsg').textContent=x};
+async function load(){const m=$('pl').value.match(/playlist[/:]([A-Za-z0-9]{22})/);if(!m)return psay('Das ist kein Link zu einer Spotify-Playlist.');
+ $('load').disabled=$('rec').disabled=true;const named=plName(m[1]),out=[],seen=new Set();let total=1;
  try{for(let o=0;o<total;o+=100){const j=await api(`/playlists/${m[1]}/items?limit=100&offset=${o}`);total=j.total||0;
    for(const x of j.items||[]){const t=x.item||x.track;if(!t?.id||t.type==='episode'||seen.has(t.id))continue;seen.add(t.id);out.push({i:t.id,a:(t.artists||[]).map(a=>a.name).join(', '),t:clean(t.name),y:(t.album?.release_date||'').slice(0,4)})}
-   say(`${Math.min(o+100,total)} von ${total} geladen …`)}
-  if(!out.length)throw{s:403};songs=out;set('songs',songs);cur=0;past=[];list();say(`Fertig: ${out.length} Songs sind in der App. Die Jahreszahlen werden jetzt weiter unten geprüft.`);run()}
- catch(e){say(e?.s===403||e?.s===404?'Spotify gibt die Songs nur für eigene Playlists heraus. Lösung: In Spotify bei der Playlist „…“ → „Zu anderer Playlist hinzufügen“ → „Neue Playlist“ wählen und hier den Link der neuen Playlist einfügen.':why(e))}
- $('load').disabled=false}
+   psay(`${Math.min(o+100,total)} von ${total} geladen …`)}
+  if(!out.length)throw{s:403};songs=out;set('songs',songs);set('pl',$('pl').value);cur=0;past=[];list();const name=await named;remember(m[1],name,out.length);psay(`${name?`„${name}“ ist geladen (${out.length} Songs).`:`${out.length} Songs sind geladen.`} Die Jahreszahlen werden jetzt weiter unten geprüft.`);run()}
+ catch(e){psay(e?.s===403||e?.s===404?'Spotify gibt die Songs nur für eigene Playlists heraus. Lösung: In Spotify bei der Playlist „…“ → „Zu anderer Playlist hinzufügen“ → „Neue Playlist“ wählen und hier den Link der neuen Playlist einfügen.':why(e))}
+ $('load').disabled=$('rec').disabled=false;recent()}
 
-$('toSet').onclick=()=>show('vSet');$('back').onclick=()=>{if(playing)pause();list();show('vList')};$('back2').onclick=$('back3').onclick=()=>{list();show('vList')};
+$('toSet').onclick=()=>{show('vSet');firstRecent()};$('back').onclick=()=>{if(playing)pause();list();show('vList')};$('back2').onclick=$('back3').onclick=()=>{list();show('vList')};
 $('new').onclick=$('toHelp').onclick=$('set2help').onclick=()=>{$('cmsg').hidden=true;for(const d of document.querySelectorAll('.acc'))d.open=false;show('vHelp')};$('help2set').onclick=()=>show('vSet');
 $('chk').onclick=()=>{if(running){running=false;set('run',false);$('chk').textContent='Wird angehalten …';return}if(!open().length){for(const s of late().length?late():songs)delete chk[s.i];set('chk',chk)}run()};
 for(const d of document.querySelectorAll('.acc'))d.ontoggle=()=>{if(d.open)for(const o of document.querySelectorAll('.acc[open]'))if(o!==d)o.open=false};
@@ -303,8 +313,9 @@ $('fix').onclick=()=>{$('ff').hidden=false;$('fy').value=year(songs[cur]);$('fy'
 $('ff').onsubmit=e=>{e.preventDefault();const v=$('fy').value.trim();if(!/^\d{4}$/.test(v))return;years[songs[cur].i]=v;set('years',years);$('ff').hidden=true;song()};
 $('sws').replaceChildren(...DESIGNS.map((d,n)=>{const b=document.createElement('button'),s=document.createElement('i');b.type='button';s.style.background=`linear-gradient(100deg,${d.c[0]} 0 45%,${d.c[1]} 45% 75%,${d.c[2]} 75%)`;b.append(s,(n?n+' ':'')+d.n);b.setAttribute('aria-pressed',n===designNo);
  b.onclick=()=>{designNo=n;set('design',n);design(n);[...$('sws').children].forEach((x,i)=>x.setAttribute('aria-pressed',i===n))};return b}));
-const plBtn=()=>$('plDel').hidden=!$('pl').value;$('pl').oninput=plBtn;
-$('plDel').onclick=()=>{$('pl').value='';set('pl','');plBtn();$('pl').focus()};
+const plBtn=()=>$('plDel').hidden=!$('pl').value;$('pl').oninput=()=>{plBtn();recent()};
+$('rec').onchange=()=>{const id=$('rec').value;if(!id)return;$('pl').value='https://open.spotify.com/playlist/'+id;plBtn();load()};
+$('plDel').onclick=()=>{$('pl').value='';set('pl','');psay('');plBtn();recent();$('pl').focus()};
 $('login').onclick=login;$('load').onclick=load;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(URI);say('Adresse kopiert.')}catch{say('Bitte die Adresse von Hand markieren und kopieren.')}};
 function devList(D=[]){const w=target(),O=D.filter(d=>d.id!==phone(D)?.id);if(w.id!=='phone'&&!O.some(d=>d.id===w.id))O.push(w);
  $('dev').replaceChildren(new Option(PHONE+' (Standard)','phone'),...O.map(d=>new Option(d.name,d.id)));$('dev').value=w.id}
@@ -312,7 +323,7 @@ const dsay=x=>{$('dinfo').hidden=!x;$('dinfo').textContent=x};
 $('devs').onclick=async()=>{dsay('Suche läuft …');try{const D=await devices(),p=phone(D);devList(D);dsay((p?`${PHONE} ist bereit.`:`${PHONE} ist gerade nicht zu finden. Öffne Spotify, spiele kurz etwas an und suche noch einmal.`)+(D.length-(p?1:0)?' Weitere Geräte stehen in der Liste.':''))}catch(e){dsay(why(e))}};
 $('dev').onchange=()=>{const o=$('dev').selectedOptions[0];set('target',o.value==='phone'?{id:'phone'}:{id:o.value,name:o.text});dsay('Gespeichert. Gilt ab dem nächsten Song.')};devList();
 const state=()=>$('state').textContent=tok?'Verbunden.':'Noch nicht verbunden.';
-$('uri').textContent=$('uri2').textContent=URI;$('cid').value=get('cid','');$('pl').value=get('pl','');plBtn();state();list();cinfo();
+$('uri').textContent=$('uri2').textContent=URI;$('cid').value=get('cid','');$('pl').value=get('pl','');plBtn();recent();state();list();cinfo();
 if(get('run',false)&&open().length)run();
 // Neue Version holen: am Zwischenspeicher vorbei laden, nur auf der Startseite neu starten
 async function update(){if($('vList').hidden||new URLSearchParams(location.search).has('code'))return;
