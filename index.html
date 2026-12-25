@@ -49,7 +49,7 @@ summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:
 <div class="card"><h3>2. Client-ID bei Spotify holen</h3><ol><li><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">Spotify-Dashboard</a> öffnen und mit deinem Spotify-Konto einloggen.</li><li>„Create app“ antippen. Name und Beschreibung sind frei wählbar.</li><li>Bei „Redirect URIs“ genau diese Adresse eintragen, mit Schrägstrich am Ende, und „Add“ antippen:<br><code id="uri2"></code></li><li>Nur „Web API“ ankreuzen, den Bedingungen zustimmen und „Save“ antippen.</li><li>Die „Client ID“ kopieren, das sind 32 Zeichen. Das „Client secret“ brauchst du nicht. Gib es niemandem.</li></ol><button id="copy2">Adresse kopieren</button><p id="cmsg" role="status" hidden></p></div>
 <div class="card"><h3>3. App verbinden</h3><ol><li>Unter „Einrichten“ die Client-ID einfügen.</li><li>„Mit Spotify verbinden“ antippen und zustimmen.</li><li>Den Link deiner Playlist einfügen. In Spotify findest du ihn unter „…“, „Teilen“, „Link kopieren“.</li><li>„Songs laden“ antippen. Danach prüft die App die Erscheinungsjahre.</li></ol><button class="full" id="help2set">Zum Einrichten</button></div>
 <div class="card"><h3>4. Spielen</h3><ol><li>Spotify öffnen, kurz etwas anspielen und zur App zurückgehen.</li><li>„Spiel starten“ antippen und raten.</li><li>Erst Interpret und Titel aufdecken, dann das Jahr.</li></ol></div>
-<div class="card"><h3>Wenn etwas nicht klappt</h3><ul><li><b>„INVALID_CLIENT“ oder „redirect_uri“:</b> Client-ID oder Adresse stimmen nicht genau überein.</li><li><b>Songs laden nicht:</b> Die Playlist gehört dir nicht. Kopiere sie in eine eigene.</li><li><b>Keine Musik:</b> Spotify öffnen, kurz etwas anspielen und zurückkommen.</li></ul></div></section>
+<div class="card"><h3>Wenn etwas nicht klappt</h3><ul><li><b>„INVALID_CLIENT“ oder „redirect_uri“:</b> Client-ID oder Adresse stimmen nicht genau überein.</li><li><b>Songs laden nicht:</b> Die Playlist gehört dir nicht. Kopiere sie in eine eigene.</li><li><b>Musik kommt aus dem falschen Gerät:</b> Unter „Einrichten“ das Gerät auswählen. Standard ist das Handy.</li><li><b>Keine Musik:</b> Spotify öffnen, kurz etwas anspielen und zurückkommen.</li></ul></div></section>
 <section id="vSet" hidden><header><h2>Einrichten</h2><button id="back2">Zum Spiel</button></header>
 <button class="link wide" id="set2help">Anleitung für den Start</button>
 <p id="msg" class="note" role="status" hidden></p>
@@ -60,8 +60,8 @@ summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:
 <div class="card"><h3>Jahreszahlen prüfen</h3><p>Vergleicht jedes Jahr mit Wikipedia. Fehlt der Song dort, hilft die Musikdatenbank MusicBrainz. Von dir korrigierte Jahre bleiben.</p>
 <progress id="prog" max="1" value="0" aria-label="Fortschritt der Prüfung" hidden></progress><p id="cinfo"></p><button class="full" id="chk">Jahre prüfen</button>
 <details id="uns" hidden><summary id="unsT"></summary><div id="unsL"></div></details></div>
-<div class="card"><h3>Wo soll die Musik spielen?</h3><label>Gerät<select id="dev"><option value="">Automatisch</option></select></label><button id="devs">Geräte suchen</button></div>
-<p id="ver">Version 8</p></section></main><script>
+<div class="card"><h3>Wo soll die Musik spielen?</h3><label>Gerät<select id="dev"></select></label><button id="devs">Geräte suchen</button><p id="dinfo" role="status" hidden></p><p><b>Sonos:</b> Spotify lässt andere Apps keine Sonos-Boxen steuern. Lass hier das Handy eingestellt und schick den Ton per AirPlay: Kontrollzentrum öffnen, bei der Musik auf das AirPlay-Symbol tippen und die Box wählen.</p></div>
+<p id="ver">Version 9</p></section></main><script>
 {
 const $=i=>document.getElementById(i),SEED=[{"i": "3BQHpFgAp4l80e1XslIjNI", "a": "The Beatles", "t": "Yesterday", "y": "1965"}, {"i": "6pZbFWNVNl51rCcGIuHOde", "a": "Fury In The Slaughterhouse", "t": "Won't Forget These Days", "y": "1990"}, {"i": "6Ua0gtGncAqS5nfBrgcWU9", "a": "Fury In The Slaughterhouse", "t": "Every Generation Got Its Own Disease", "y": "1993"}, {"i": "2ENexcMEMsYk0rVJigVD3i", "a": "Rihanna", "t": "Only Girl (In The World)", "y": "2010"}, {"i": "2C8ymluZHrPz34w5tfk5QD", "a": "Westernhagen", "t": "Sexy", "y": "1989"}, {"i": "5QRkWkMabF6HJmQQm2HBVX", "a": "Sportfreunde Stiller", "t": "Ein Kompliment", "y": "2002"}, {"i": "2PfEAFaaLabTXfmlV58LIj", "a": "Herbert Grönemeyer", "t": "Männer", "y": "1984"}, {"i": "4hYinIaRxdaoEFSQni6K6I", "a": "Wir sind Helden", "t": "Nur ein Wort", "y": "2005"}, {"i": "5KSzv6Ho2Xw1k61SpM3l5n", "a": "Die Toten Hosen", "t": "Wannsee", "y": "2017"}, {"i": "7A4KdLy1DXOOC5fhIdDuHz", "a": "Peter Fox", "t": "Haus am See", "y": "2008"}, {"i": "3z4ePZgAz36X90QSBT7dm1", "a": "Bosse", "t": "Schönste Zeit", "y": "2013"}, {"i": "7zPy2BuFkdUrlBQJasUC1o", "a": "Wanda", "t": "Bologna", "y": "2014"}, {"i": "1vb6REmvWiCWFkj7zHR8QE", "a": "Peter Fox", "t": "Stadtaffe", "y": "2008"}, {"i": "0eLYvViVpIkau96EI76L6z", "a": "Kraftklub", "t": "Schüsse in die Luft", "y": "2014"}, {"i": "6fw12s3vAJQAt7lbICodwC", "a": "Gloria Gaynor", "t": "I Will Survive", "y": "1978"}, {"i": "0qemIQjSxcKyf42VPfZnfa", "a": "Bee Gees", "t": "Night Fever", "y": "1977"}, {"i": "7GK2KVYH8FrTC9zehmjVMd", "a": "Anita Ward", "t": "Ring My Bell", "y": "1979"}, {"i": "0GjEhVFGZW8afUYGChu3Rr", "a": "ABBA", "t": "Dancing Queen", "y": "1976"}, {"i": "3pbtBomO4Zt5gGiqsYeiBH", "a": "Diana Ross", "t": "Upside Down", "y": "1980"}, {"i": "2IvetNzSZMH5gwjInoyr18", "a": "The Weather Girls", "t": "It's Raining Men", "y": "1982"}, {"i": "3WMbD1OyfKuwWDWMNbPQ4g", "a": "Boney M.", "t": "Daddy Cool", "y": "1976"}, {"i": "34jtsFqKNRSJFa0r6ZRqQh", "a": "Indeep", "t": "Last Night a D.J. Saved My Life", "y": "1982"}, {"i": "0ntQJM78wzOLVeCUAW7Y45", "a": "Kings of Leon", "t": "Sex on Fire", "y": "2008"}];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}};
@@ -148,13 +148,19 @@ async function api(path,o={},again){if(!tok)throw{s:401};if(Date.now()>tok.e)awa
  const x=await r.text();let j=null;try{j=JSON.parse(x)}catch{}
  if(!r.ok)throw{s:r.status,m:j?.error?.message||'',w:+r.headers.get('Retry-After')||0};return j}
 function why(e){if(e?.s===401)return'Bitte unter „Einrichten“ mit Spotify verbinden.';
- if(e?.s===404)return'Spotify schläft gerade. Öffne Spotify, spiele kurz irgendeinen Song an und komm dann hierher zurück.';
+ if(e?.s===404){const w=target();return w.id==='phone'?PHONE+' ist für Spotify gerade nicht erreichbar. Öffne Spotify, spiele kurz etwas an und komm hierher zurück.':`„${w.name}“ ist gerade nicht erreichbar. Schalte das Gerät ein oder wähle unter „Einrichten“ ein anderes.`}
  if(e?.s===403)return'Spotify erlaubt das nicht. Nötig sind Premium und ein Konto, das für die Client-ID freigegeben ist.'+(e.m?' Meldung: '+e.m:'');
  if(e?.s===429)return'Zu viele Anfragen an Spotify. Bitte kurz warten.';return'Keine Verbindung zu Spotify. Bitte noch einmal versuchen.'}
 const devices=async()=>((await api('/me/player/devices'))?.devices||[]).filter(d=>d.id&&!d.is_restricted);
-async function play(){const n=++seq,id=songs[cur].i,body=JSON.stringify({uris:['spotify:track:'+id]}),put=d=>api('/me/player/play'+(d?'?device_id='+encodeURIComponent(d):''),{method:'PUT',body});
+// Zielgerät: 'phone' = dieses Handy (Standard), sonst ein ausgewähltes Gerät. Nie auf ein anderes ausweichen.
+const PHONE=/iPhone/.test(navigator.userAgent)?'Dieses iPhone':'Dieses Handy',target=()=>get('target',{id:'phone'});
+const phone=D=>{const P=D.filter(d=>/^smartphone$/i.test(d.type)),id=get('phone','');return P.find(d=>d.id===id)||P.find(d=>d.is_active)||P.find(d=>/iphone/i.test(d.name))||P[0]};
+async function find(){const w=target(),D=await devices(),d=w.id==='phone'?phone(D):D.find(x=>x.id===w.id)||D.find(x=>x.name===w.name);
+ if(!d)throw{s:404};if(w.id==='phone')set('phone',d.id);else if(d.id!==w.id)set('target',{id:d.id,name:d.name});return d.id}
+async function play(){const n=++seq,id=songs[cur].i,body=JSON.stringify({uris:['spotify:track:'+id]}),put=d=>api('/me/player/play?device_id='+encodeURIComponent(d),{method:'PUT',body});
  err('');playing=true;song();
- try{const w=get('dev','');try{await put(w)}catch(e){if(e?.s!==404)throw e;const D=await devices(),d=D.find(x=>x.id===w)||D.find(x=>x.is_active)||D.find(x=>x.type==='Smartphone')||D[0];if(!d)throw e;if(n===seq)await put(d.id)}}
+ try{const w=target(),k=w.id==='phone'?get('phone',''):w.id;let ok=false;if(k)try{await put(k);ok=true}catch(e){if(e?.s!==404)throw e}
+  if(!ok){const d=await find();if(n===seq)await put(d)}}
  catch(e){if(n===seq){playing=false;song();err(why(e),e?.s===404)}}}
 async function pause(){++seq;playing=false;song();try{await api('/me/player/pause',{method:'PUT'})}catch{}}
 const clean=t=>t.replace(/\s+-\s+[^-]*\b(remaster(ed)?|version|mix|edit|soundtrack|mono|stereo|single|live)\b.*$/i,'').replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/i,'').trim()||t;
@@ -177,8 +183,11 @@ $('reveal').onclick=()=>{step++;song()};
 $('fix').onclick=()=>{$('ff').hidden=false;$('fy').value=year(songs[cur]);$('fy').focus();$('ff').scrollIntoView({block:'center'})};
 $('ff').onsubmit=e=>{e.preventDefault();const v=$('fy').value.trim();if(!/^\d{4}$/.test(v))return;years[songs[cur].i]=v;set('years',years);$('ff').hidden=true;song()};
 $('login').onclick=login;$('load').onclick=load;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(URI);say('Adresse kopiert.')}catch{say('Bitte die Adresse von Hand markieren und kopieren.')}};
-$('devs').onclick=async()=>{try{const D=await devices();$('dev').replaceChildren(new Option('Automatisch',''),...D.map(d=>new Option(d.name,d.id)));$('dev').value=D.some(d=>d.id===get('dev',''))?get('dev',''):'';say(D.length?D.length+' Gerät(e) gefunden. Bitte auswählen.':'Kein Gerät gefunden. Spotify öffnen, kurz etwas abspielen und noch einmal suchen.')}catch(e){say(why(e))}};
-$('dev').onchange=()=>set('dev',$('dev').value);
+function devList(D=[]){const w=target(),O=D.filter(d=>d.id!==phone(D)?.id);if(w.id!=='phone'&&!O.some(d=>d.id===w.id))O.push(w);
+ $('dev').replaceChildren(new Option(PHONE+' (Standard)','phone'),...O.map(d=>new Option(d.name,d.id)));$('dev').value=w.id}
+const dsay=x=>{$('dinfo').hidden=!x;$('dinfo').textContent=x};
+$('devs').onclick=async()=>{dsay('Suche läuft …');try{const D=await devices(),p=phone(D);devList(D);dsay((p?`${PHONE} ist bereit.`:`${PHONE} ist gerade nicht zu finden. Öffne Spotify, spiele kurz etwas an und suche noch einmal.`)+(D.length-(p?1:0)?' Weitere Geräte stehen in der Liste.':''))}catch(e){dsay(why(e))}};
+$('dev').onchange=()=>{const o=$('dev').selectedOptions[0];set('target',o.value==='phone'?{id:'phone'}:{id:o.value,name:o.text});dsay('Gespeichert. Gilt ab dem nächsten Song.')};devList();
 const state=()=>$('state').textContent=tok?'Verbunden.':'Noch nicht verbunden.';
 $('uri').textContent=$('uri2').textContent=URI;$('cid').value=get('cid','');$('pl').value=get('pl','');state();list();cinfo();
 if(get('run',false)&&open().length)run();
