@@ -13,9 +13,9 @@ button:disabled{opacity:.5}.full{background:var(--red);border-color:var(--red);c
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .disc{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,var(--red) 0 33%,#0000 33.5%),repeating-radial-gradient(circle,#171114 0 3px,#332a2f 4px 5px);color:#1c0e09;font-weight:800;border:0;padding:0;width:100%}
-#vList{max-width:460px;margin:auto}#start{width:min(92%,48vh);width:min(92%,48svh);margin:20px auto;font-size:26px}#info{text-align:center}#vList .full{min-height:60px;font-size:20px}
+#vList{max-width:460px;margin:auto}#info{text-align:center}#vList .full{min-height:60px;font-size:20px}
 #vSong{max-width:460px;margin:auto}
-#play{width:min(92%,38vh);width:min(92%,max(38svh,100svh - 385px));margin:10px auto 14px;position:relative;overflow:hidden}#play svg{width:15%;fill:#1c0e09;position:relative}
+#play{overflow:hidden}#play svg{width:15%;fill:#1c0e09;position:relative}
 #play::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff3 0 25deg,#fff0 60deg 180deg,#fff3 205deg,#fff0 240deg)}
 #play.on::before{animation:r 2s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
 #ans{background:#fdf3e1;color:#0f3f49;border-radius:16px;padding:12px 16px;margin:0 0 12px;text-align:center;overflow-wrap:anywhere}
@@ -34,11 +34,17 @@ summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:
 .acc{background:var(--card);border-radius:14px;margin:10px 0;overflow:hidden}.acc summary{list-style:none;text-decoration:none;font-size:18px;font-weight:700;line-height:1.25;padding:14px 16px;min-height:56px;justify-content:space-between;gap:12px}
 .acc summary::-webkit-details-marker{display:none}.acc summary::after{content:"";flex:none;width:10px;height:10px;margin:-5px 4px 0 0;border:solid var(--red);border-width:0 3px 3px 0;transform:rotate(45deg)}.acc[open] summary::after{transform:rotate(225deg);margin-top:5px}
 .acc summary:focus-visible{outline-offset:-4px;border-radius:14px}.acc>div{padding:0 16px 16px;display:grid;gap:12px}.acc p,.acc ul,.acc ol{margin:0}.acc ol{padding-left:22px}
+.deck{position:relative;aspect-ratio:1.1;background:var(--card);border-radius:18px;margin:10px auto 14px}
+#dPlay{width:min(100%,43vh);width:min(100%,max(43svh,110svh - 412px))}#dStart{width:min(100%,53vh);width:min(100%,53svh);margin:16px auto 20px}
+.deck .disc{position:absolute;left:2.73%;top:3%;width:85.45%;margin:0}
+.arm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#plDel{justify-self:start;min-height:44px;padding:8px 14px}
+@media (prefers-reduced-motion:reduce){#arm{transition:none!important}}
 </style></head><body><main>
 <section id="vList"><header><h1>Song-Raten</h1><button id="toSet">Einrichten</button></header>
-<button class="full wide" id="new" hidden>Neu hier? Zur Anleitung</button><div class="disc" id="start" aria-hidden="true"></div><button class="full wide" id="rand">Spiel starten</button><button class="wide" id="reset">Neue Runde</button><button class="wide" id="stop" hidden>Spiel beenden</button><p id="info"></p><button class="link wide" id="toHelp">Anleitung</button></section>
+<button class="full wide" id="new" hidden>Neu hier? Zur Anleitung</button><div class="deck" id="dStart"><div class="disc" id="start" aria-hidden="true"></div><svg class="arm" viewBox="0 0 110 100" aria-hidden="true"><circle cx="101" cy="90" r="4" fill="#0c333b"/><path d="M101 90v-3" stroke="#fdf3e1" stroke-width="1.2" stroke-linecap="round"/><circle cx="100" cy="12" r="7.5" fill="#0c333b"/><g transform="translate(100 12)"><g ><path d="M1.6 0V52" stroke="#0005" stroke-width="2.4"/><path d="M0-8V52" stroke="#fdf3e1" stroke-width="2.2" stroke-linecap="round"/><rect x="-3.2" y="-10" width="6.4" height="6" rx="1.4" fill="#b9b2a3"/><path d="M-2.6 50h5.2l-.7 10h-3.8z" fill="#f2694b" stroke="#1c0e09" stroke-width=".6"/></g><circle r="3.4" fill="#b9b2a3"/><circle r="1.3" fill="#0c333b"/></g></svg></div><button class="full wide" id="rand">Spiel starten</button><button class="wide" id="reset">Neue Runde</button><button class="wide" id="stop" hidden>Spiel beenden</button><p id="info"></p><button class="link wide" id="toHelp">Anleitung</button></section>
 <section id="vSong" hidden><header><h2 id="num"></h2><button id="back">Startseite</button></header>
-<button class="disc" id="play"></button>
+<div class="deck" id="dPlay"><button class="disc" id="play"></button><svg class="arm" viewBox="0 0 110 100" aria-hidden="true"><circle cx="101" cy="90" r="4" fill="#0c333b"/><path d="M101 90v-3" stroke="#fdf3e1" stroke-width="1.2" stroke-linecap="round"/><circle cx="100" cy="12" r="7.5" fill="#0c333b"/><g transform="translate(100 12)"><g id="arm"><path d="M1.6 0V52" stroke="#0005" stroke-width="2.4"/><path d="M0-8V52" stroke="#fdf3e1" stroke-width="2.2" stroke-linecap="round"/><rect x="-3.2" y="-10" width="6.4" height="6" rx="1.4" fill="#b9b2a3"/><path d="M-2.6 50h5.2l-.7 10h-3.8z" fill="#f2694b" stroke="#1c0e09" stroke-width=".6"/></g><circle r="3.4" fill="#b9b2a3"/><circle r="1.3" fill="#0c333b"/></g></svg></div>
 <p class="note" id="err" role="alert" hidden></p>
 <a class="btn wide" id="open" target="_blank" rel="noopener" href="https://open.spotify.com" hidden>Spotify öffnen</a>
 <div id="ans" aria-live="polite" hidden><div id="who"></div><div id="what"></div><div id="year"></div><a id="src" target="_blank" rel="noopener"></a></div>
@@ -60,12 +66,12 @@ summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:
 <div class="card"><h3>Mit Spotify verbinden</h3><p id="state"></p>
 <div>Diese Adresse bei Spotify als „Redirect URI“ eintragen:<br><code id="uri"></code></div><button id="copy">Adresse kopieren</button>
 <label>Client-ID<input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="full" id="login">Mit Spotify verbinden</button></div>
-<div class="card"><h3>Playlist laden</h3><label>Link zur Playlist<input id="pl" autocomplete="off"></label><button class="full" id="load">Songs laden</button></div>
+<div class="card"><h3>Playlist laden</h3><label>Link zur Playlist<input id="pl" autocomplete="off"></label><button type="button" id="plDel">Link löschen</button><button class="full" id="load">Songs laden</button></div>
 <div class="card"><h3>Jahreszahlen prüfen</h3><p>Vergleicht jedes Jahr mit Wikipedia. Fehlt der Song dort, hilft die Musikdatenbank MusicBrainz. Von dir korrigierte Jahre bleiben.</p>
 <progress id="prog" max="1" value="0" aria-label="Fortschritt der Prüfung" hidden></progress><p id="cinfo"></p><button class="full" id="chk">Jahre prüfen</button>
 <details id="uns" hidden><summary id="unsT"></summary><div id="unsL"></div></details></div>
 <div class="card"><h3>Wo soll die Musik spielen?</h3><label>Gerät<select id="dev"></select></label><button id="devs">Geräte suchen</button><p id="dinfo" role="status" hidden></p><p><b>Sonos:</b> Spotify lässt andere Apps keine Sonos-Boxen steuern. Lass hier das Handy eingestellt und schick den Ton per AirPlay: Kontrollzentrum öffnen, bei der Musik auf das AirPlay-Symbol tippen und die Box wählen.</p></div>
-<p id="ver">Version 11</p></section></main><script>
+<p id="ver">Version 12</p></section></main><script>
 {
 const $=i=>document.getElementById(i),SEED=[{"i": "3BQHpFgAp4l80e1XslIjNI", "a": "The Beatles", "t": "Yesterday", "y": "1965"}, {"i": "6pZbFWNVNl51rCcGIuHOde", "a": "Fury In The Slaughterhouse", "t": "Won't Forget These Days", "y": "1990"}, {"i": "6Ua0gtGncAqS5nfBrgcWU9", "a": "Fury In The Slaughterhouse", "t": "Every Generation Got Its Own Disease", "y": "1993"}, {"i": "2ENexcMEMsYk0rVJigVD3i", "a": "Rihanna", "t": "Only Girl (In The World)", "y": "2010"}, {"i": "2C8ymluZHrPz34w5tfk5QD", "a": "Westernhagen", "t": "Sexy", "y": "1989"}, {"i": "5QRkWkMabF6HJmQQm2HBVX", "a": "Sportfreunde Stiller", "t": "Ein Kompliment", "y": "2002"}, {"i": "2PfEAFaaLabTXfmlV58LIj", "a": "Herbert Grönemeyer", "t": "Männer", "y": "1984"}, {"i": "4hYinIaRxdaoEFSQni6K6I", "a": "Wir sind Helden", "t": "Nur ein Wort", "y": "2005"}, {"i": "5KSzv6Ho2Xw1k61SpM3l5n", "a": "Die Toten Hosen", "t": "Wannsee", "y": "2017"}, {"i": "7A4KdLy1DXOOC5fhIdDuHz", "a": "Peter Fox", "t": "Haus am See", "y": "2008"}, {"i": "3z4ePZgAz36X90QSBT7dm1", "a": "Bosse", "t": "Schönste Zeit", "y": "2013"}, {"i": "7zPy2BuFkdUrlBQJasUC1o", "a": "Wanda", "t": "Bologna", "y": "2014"}, {"i": "1vb6REmvWiCWFkj7zHR8QE", "a": "Peter Fox", "t": "Stadtaffe", "y": "2008"}, {"i": "0eLYvViVpIkau96EI76L6z", "a": "Kraftklub", "t": "Schüsse in die Luft", "y": "2014"}, {"i": "6fw12s3vAJQAt7lbICodwC", "a": "Gloria Gaynor", "t": "I Will Survive", "y": "1978"}, {"i": "0qemIQjSxcKyf42VPfZnfa", "a": "Bee Gees", "t": "Night Fever", "y": "1977"}, {"i": "7GK2KVYH8FrTC9zehmjVMd", "a": "Anita Ward", "t": "Ring My Bell", "y": "1979"}, {"i": "0GjEhVFGZW8afUYGChu3Rr", "a": "ABBA", "t": "Dancing Queen", "y": "1976"}, {"i": "3pbtBomO4Zt5gGiqsYeiBH", "a": "Diana Ross", "t": "Upside Down", "y": "1980"}, {"i": "2IvetNzSZMH5gwjInoyr18", "a": "The Weather Girls", "t": "It's Raining Men", "y": "1982"}, {"i": "3WMbD1OyfKuwWDWMNbPQ4g", "a": "Boney M.", "t": "Daddy Cool", "y": "1976"}, {"i": "34jtsFqKNRSJFa0r6ZRqQh", "a": "Indeep", "t": "Last Night a D.J. Saved My Life", "y": "1982"}, {"i": "0ntQJM78wzOLVeCUAW7Y45", "a": "Kings of Leon", "t": "Sex on Fire", "y": "2008"}];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}};
@@ -80,7 +86,10 @@ const left=()=>songs.filter(s=>!done.has(s.i));
 function list(){const n=left().length;$('info').textContent=!tok?'Zum Abspielen zuerst unter „Einrichten“ mit Spotify verbinden.':n?`Noch ${n} von ${songs.length} Songs im Stapel`:'Alle Songs sind gespielt. Starte eine neue Runde.';
  $('rand').textContent=done.size?'Weiterspielen':'Spiel starten';$('rand').disabled=!n;$('reset').hidden=!done.size;$('stop').hidden=!alive;$('new').hidden=!!tok;$('toHelp').hidden=!tok;$('rand').className=tok?'full wide':'wide'}
 const year=s=>years[s.i]||chk[s.i]?.y||seedY[s.i]||s.o||s.y||'?';
-function song(){const s=songs[cur];$('num').textContent=`Noch ${left().length} Songs`;$('prev').hidden=!past.length;$('play').innerHTML=playing?ICON.pause:ICON.play;$('play').className='disc'+(playing?' on':'');$('play').setAttribute('aria-label',playing?'Pause':'Abspielen');
+// Tonarm: schwenkt beim Start auf die Platte und wandert in etwa 4 Minuten nach innen
+let armOn=false,armT;function arm(){if(playing===armOn)return;armOn=playing;clearTimeout(armT);const s=$('arm').style,to=(a,tr)=>{s.transition='transform '+tr;s.transform=`rotate(${a}deg)`};
+ if(!playing)return to(0,'.7s ease-in-out');const f=Math.min(hold/24e4,1);to(13+14.5*f,'.9s ease-in-out');armT=setTimeout(()=>to(27.5,240*(1-f)+'s linear'),950)}
+function song(){arm();const s=songs[cur];$('num').textContent=`Noch ${left().length} Songs`;$('prev').hidden=!past.length;$('play').innerHTML=playing?ICON.pause:ICON.play;$('play').className='disc'+(playing?' on':'');$('play').setAttribute('aria-label',playing?'Pause':'Abspielen');
  $('ans').hidden=!step;$('who').textContent=step?s.a:'';$('what').textContent=step?s.t:'';$('year').hidden=step<2;$('year').textContent=step>1?year(s):'';source(s);
  $('reveal').hidden=step>1;$('reveal').textContent=step?'Erscheinungsjahr zeigen':'Interpret und Titel zeigen';$('fix').hidden=step<2;$('next').className='wide'+(step>1?' full':'')}
 function go(i){const was=playing;cur=i;step=0;playing=false;hold=0;t0=0;asleep=false;done.add(songs[i].i);set('done',[...done]);err('');$('ff').hidden=true;show('vSong');song();check(songs[i]).catch(()=>{});if(tok)play();else if(was)pause()}
@@ -201,6 +210,8 @@ $('reset').onclick=()=>{done.clear();past=[];set('done',[]);list()};$('play').on
 $('reveal').onclick=()=>{step++;song()};
 $('fix').onclick=()=>{$('ff').hidden=false;$('fy').value=year(songs[cur]);$('fy').focus();$('ff').scrollIntoView({block:'center'})};
 $('ff').onsubmit=e=>{e.preventDefault();const v=$('fy').value.trim();if(!/^\d{4}$/.test(v))return;years[songs[cur].i]=v;set('years',years);$('ff').hidden=true;song()};
+const plBtn=()=>$('plDel').hidden=!$('pl').value;$('pl').oninput=plBtn;
+$('plDel').onclick=()=>{$('pl').value='';set('pl','');plBtn();$('pl').focus()};
 $('login').onclick=login;$('load').onclick=load;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(URI);say('Adresse kopiert.')}catch{say('Bitte die Adresse von Hand markieren und kopieren.')}};
 function devList(D=[]){const w=target(),O=D.filter(d=>d.id!==phone(D)?.id);if(w.id!=='phone'&&!O.some(d=>d.id===w.id))O.push(w);
  $('dev').replaceChildren(new Option(PHONE+' (Standard)','phone'),...O.map(d=>new Option(d.name,d.id)));$('dev').value=w.id}
@@ -208,7 +219,7 @@ const dsay=x=>{$('dinfo').hidden=!x;$('dinfo').textContent=x};
 $('devs').onclick=async()=>{dsay('Suche läuft …');try{const D=await devices(),p=phone(D);devList(D);dsay((p?`${PHONE} ist bereit.`:`${PHONE} ist gerade nicht zu finden. Öffne Spotify, spiele kurz etwas an und suche noch einmal.`)+(D.length-(p?1:0)?' Weitere Geräte stehen in der Liste.':''))}catch(e){dsay(why(e))}};
 $('dev').onchange=()=>{const o=$('dev').selectedOptions[0];set('target',o.value==='phone'?{id:'phone'}:{id:o.value,name:o.text});dsay('Gespeichert. Gilt ab dem nächsten Song.')};devList();
 const state=()=>$('state').textContent=tok?'Verbunden.':'Noch nicht verbunden.';
-$('uri').textContent=$('uri2').textContent=URI;$('cid').value=get('cid','');$('pl').value=get('pl','');state();list();cinfo();
+$('uri').textContent=$('uri2').textContent=URI;$('cid').value=get('cid','');$('pl').value=get('pl','');plBtn();state();list();cinfo();
 if(get('run',false)&&open().length)run();
 // Neue Version holen: am Zwischenspeicher vorbei laden, nur auf der Startseite neu starten
 async function update(){if($('vList').hidden||new URLSearchParams(location.search).has('code'))return;
