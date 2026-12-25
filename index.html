@@ -61,7 +61,7 @@ summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:
 <progress id="prog" max="1" value="0" aria-label="Fortschritt der Prüfung" hidden></progress><p id="cinfo"></p><button class="full" id="chk">Jahre prüfen</button>
 <details id="uns" hidden><summary id="unsT"></summary><div id="unsL"></div></details></div>
 <div class="card"><h3>Wo soll die Musik spielen?</h3><label>Gerät<select id="dev"><option value="">Automatisch</option></select></label><button id="devs">Geräte suchen</button></div>
-<p id="ver">Version 7</p></section></main><script>
+<p id="ver">Version 8</p></section></main><script>
 {
 const $=i=>document.getElementById(i),SEED=[{"i": "3BQHpFgAp4l80e1XslIjNI", "a": "The Beatles", "t": "Yesterday", "y": "1965"}, {"i": "6pZbFWNVNl51rCcGIuHOde", "a": "Fury In The Slaughterhouse", "t": "Won't Forget These Days", "y": "1990"}, {"i": "6Ua0gtGncAqS5nfBrgcWU9", "a": "Fury In The Slaughterhouse", "t": "Every Generation Got Its Own Disease", "y": "1993"}, {"i": "2ENexcMEMsYk0rVJigVD3i", "a": "Rihanna", "t": "Only Girl (In The World)", "y": "2010"}, {"i": "2C8ymluZHrPz34w5tfk5QD", "a": "Westernhagen", "t": "Sexy", "y": "1989"}, {"i": "5QRkWkMabF6HJmQQm2HBVX", "a": "Sportfreunde Stiller", "t": "Ein Kompliment", "y": "2002"}, {"i": "2PfEAFaaLabTXfmlV58LIj", "a": "Herbert Grönemeyer", "t": "Männer", "y": "1984"}, {"i": "4hYinIaRxdaoEFSQni6K6I", "a": "Wir sind Helden", "t": "Nur ein Wort", "y": "2005"}, {"i": "5KSzv6Ho2Xw1k61SpM3l5n", "a": "Die Toten Hosen", "t": "Wannsee", "y": "2017"}, {"i": "7A4KdLy1DXOOC5fhIdDuHz", "a": "Peter Fox", "t": "Haus am See", "y": "2008"}, {"i": "3z4ePZgAz36X90QSBT7dm1", "a": "Bosse", "t": "Schönste Zeit", "y": "2013"}, {"i": "7zPy2BuFkdUrlBQJasUC1o", "a": "Wanda", "t": "Bologna", "y": "2014"}, {"i": "1vb6REmvWiCWFkj7zHR8QE", "a": "Peter Fox", "t": "Stadtaffe", "y": "2008"}, {"i": "0eLYvViVpIkau96EI76L6z", "a": "Kraftklub", "t": "Schüsse in die Luft", "y": "2014"}, {"i": "6fw12s3vAJQAt7lbICodwC", "a": "Gloria Gaynor", "t": "I Will Survive", "y": "1978"}, {"i": "0qemIQjSxcKyf42VPfZnfa", "a": "Bee Gees", "t": "Night Fever", "y": "1977"}, {"i": "7GK2KVYH8FrTC9zehmjVMd", "a": "Anita Ward", "t": "Ring My Bell", "y": "1979"}, {"i": "0GjEhVFGZW8afUYGChu3Rr", "a": "ABBA", "t": "Dancing Queen", "y": "1976"}, {"i": "3pbtBomO4Zt5gGiqsYeiBH", "a": "Diana Ross", "t": "Upside Down", "y": "1980"}, {"i": "2IvetNzSZMH5gwjInoyr18", "a": "The Weather Girls", "t": "It's Raining Men", "y": "1982"}, {"i": "3WMbD1OyfKuwWDWMNbPQ4g", "a": "Boney M.", "t": "Daddy Cool", "y": "1976"}, {"i": "34jtsFqKNRSJFa0r6ZRqQh", "a": "Indeep", "t": "Last Night a D.J. Saved My Life", "y": "1982"}, {"i": "0ntQJM78wzOLVeCUAW7Y45", "a": "Kings of Leon", "t": "Sex on Fire", "y": "2008"}];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}};
@@ -89,8 +89,8 @@ const norm=x=>words(x).replace(/ /g,''),base=x=>x.replace(/\s*[([][^)\]]*[)\]]/g
 const same=(a,b)=>{const A=[norm(a),norm(base(a))].filter(Boolean);return A.includes(norm(b))||A.includes(norm(base(b)))};
 const artist=s=>s.a.split(', ')[0],by=(x,s)=>{const a=words(artist(s)).replace(/^ the /,' ');return a.trim()!==''&&words(x).includes(a)};
 const NOW=new Date().getFullYear(),yr=x=>{const y=(x.match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/g)||[]).map(Number).filter(v=>v<=NOW);return y.length?Math.min(...y):0};
-async function getJ(u){for(let n=0;;n++){let r;try{r=await fetch(u)}catch(e){if(n>1)throw e;await wait(2000*(n+1));continue}
-  if(r.ok)return r.json();if(n>2||r.status<429)throw Error(r.status);await wait(Math.min(60,+r.headers.get('Retry-After')||4*(n+1))*1000)}}
+async function getJ(u,max=3){for(let n=0;;n++){let r;try{r=await fetch(u)}catch(e){if(n>=max-1)throw e;await wait(2000*(n+1));continue}
+  if(r.ok)return r.json();if(n>=max||r.status<429)throw Error(r.status);await wait(Math.min(60,+r.headers.get('Retry-After')||4*(n+1))*1000)}}
 function boxes(x){x=x.replace(/<!--[\s\S]*?-->/g,'').replace(/<ref[^>]*\/>/gi,'').replace(/<ref[\s\S]*?<\/ref>/gi,'');const out=[],re=/\{\{\s*Infobox[ _]([^|\n}]*)/gi;let m;
  while(m=re.exec(x)){if(!/song|single|lied|musical composition|musiktitel/i.test(m[1]))continue;const f={},put=p=>{const k=p.indexOf('=');if(k>0)f[p.slice(0,k).trim().toLowerCase()]=p.slice(k+1).trim()};
   let d=0,from=m.index,i=m.index;for(;i<x.length;i++){const c=x.slice(i,i+2);if(c==='{{'||c==='[['){d++;i++}else if(c==='}}'||c===']]'){d--;i++;if(!d)break}else if(x[i]==='|'&&d===1){put(x.slice(from,i));from=i+1}}
@@ -106,26 +106,29 @@ async function wiki(l,s){const api=o=>getJ(`https://${l}.wikipedia.org/w/api.php
  const c=P.find(p=>same(p.title,s.t)&&boxes(text(p)).length);if(!c)return null;
  const f=(await api({titles:c.title})).query?.pages?.[0];return f?hit(f,text(f)):null}
 let mbNext=0;async function mb(s){const w=mbNext-Date.now();mbNext=Math.max(Date.now(),mbNext)+1100;if(w>0)await wait(w);
- const q=x=>'"'+x.replace(/["\\]/g,' ')+'"',j=await getJ('https://musicbrainz.org/ws/2/recording?fmt=json&limit=100&query='+encodeURIComponent(`recording:${q(base(s.t))} AND artist:${q(artist(s))}`));
+ const q=x=>'"'+x.replace(/["\\]/g,' ')+'"',j=await getJ('https://musicbrainz.org/ws/2/recording?fmt=json&limit=100&query='+encodeURIComponent(`recording:${q(base(s.t))} AND artist:${q(artist(s))}`),1);
  const y=(j.recordings||[]).filter(x=>same(x.title,s.t)&&(x['artist-credit']||[]).some(c=>by(c.name,s))).map(x=>yr((x['first-release-date']||'').slice(0,4))).filter(Boolean);return y.length?Math.min(...y):0}
-let chk=get('chk',{}),running=false;const busy={};
+let chk=get('chk',{}),running=false,mbBad=0;const busy={};
 // n=1: unsicher, bitte selbst ansehen
 const check=s=>chk[s.i]||years[s.i]?Promise.resolve():busy[s.i]||=(async()=>{const alb=+(seedY[s.i]||s.y)||0;let r=await wiki('en',s)||await wiki('de',s);
-  if(r){if(alb&&r.y-alb>1)r.n=1}else{const m=await mb(s);r=m?{y:Math.min(m,alb||m),q:'m'}:{y:alb||'',q:'s',n:1}}
+  if(r){if(alb&&r.y-alb>1)r.n=1}else{let m=0,bad=mbBad>2;if(!bad)try{m=await mb(s);mbBad=0}catch{mbBad++;bad=true} // MusicBrainz ist oft überlastet: später nachholen
+   r=m?{y:Math.min(m,alb||m),q:'m'}:{y:alb||'',q:'s',n:1};if(bad)r.r=1}
   r.y=String(r.y);chk[s.i]=r;set('chk',chk);if(s===songs[cur]&&step<2)song()})().finally(()=>delete busy[s.i]);
 const search=s=>'https://de.wikipedia.org/w/index.php?search='+encodeURIComponent(artist(s)+' '+s.t);
 function source(s){const c=chk[s.i],el=$('src');el.hidden=step<2;if(step<2){el.removeAttribute('href');el.textContent='';return}
  el.href=c?.q==='w'?c.u:search(s);el.textContent=years[s.i]?'Von dir eingetragen':c?.q==='w'?'Quelle: Wikipedia':c?.q==='m'?'Quelle: MusicBrainz, bei Wikipedia suchen':'Nicht bestätigt, bei Wikipedia suchen'}
+const late=()=>songs.filter(s=>chk[s.i]?.r&&!years[s.i]);
 const open=()=>songs.filter(s=>!chk[s.i]&&!years[s.i]);
 function cinfo(note){const n=songs.length,o=open().length,q=k=>songs.filter(s=>!years[s.i]&&chk[s.i]?.q===k).length,own=songs.filter(s=>years[s.i]).length;
  $('prog').hidden=o===n;$('prog').max=n;$('prog').value=n-o;$('cinfo').textContent=(note?note+' ':'')+(o===n?`${n} Songs sind noch nicht geprüft.`:`${n-o} von ${n} geprüft. Wikipedia: ${q('w')}, MusicBrainz: ${q('m')}, nicht gefunden: ${q('s')}${own?`, von dir: ${own}`:''}.`);
- $('chk').textContent=running?'Anhalten':!o?'Alle neu prüfen':o<n?'Weiter prüfen':'Jahre prüfen';if(running)return;
+ const L=late().length;if(L&&!running)$('cinfo').textContent+=` Bei ${L} Songs war MusicBrainz überlastet. Hol sie später nach.`;
+ $('chk').textContent=running?'Anhalten':!o?L?`${L} Songs nachholen`:'Alle neu prüfen':o<n?'Weiter prüfen':'Jahre prüfen';if(running)return;
  const U=songs.filter(s=>chk[s.i]?.n&&!years[s.i]);$('uns').hidden=!U.length;$('unsT').textContent=`${U.length} unsichere Jahre ansehen (verrät Lösungen)`;if(!$('uns').open)$('unsL').replaceChildren()}
 function unsure(){$('unsL').replaceChildren(...songs.filter(s=>chk[s.i]?.n&&!years[s.i]).map(s=>{const d=document.createElement('div'),h=document.createElement('div'),a=document.createElement('a'),f=document.createElement('form'),i=document.createElement('input'),b=document.createElement('button');
   d.className='uns';h.textContent=s.a+': '+s.t;a.href=chk[s.i].u||search(s);a.target='_blank';a.rel='noopener';a.textContent=chk[s.i].u?`Wikipedia sagt ${chk[s.i].y}, Spotify ${s.y}`:'Bei Wikipedia suchen';
   i.value=year(s);i.inputMode='numeric';i.maxLength=4;i.setAttribute('aria-label','Jahr für '+s.t);b.textContent='Speichern';f.append(i,b);
   f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!/^\d{4}$/.test(v))return;years[s.i]=v;set('years',years);d.remove();cinfo()};d.append(h,a,f);return d}))}
-async function run(){if(running)return;running=true;set('run',true);$('uns').open=false;$('uns').hidden=true;cinfo();let lock=null,note='';try{lock=await navigator.wakeLock?.request('screen')}catch{}
+async function run(){if(running)return;running=true;mbBad=0;set('run',true);$('uns').open=false;$('uns').hidden=true;cinfo();let lock=null,note='';try{lock=await navigator.wakeLock?.request('screen')}catch{}
  try{for(let s;running&&(s=open()[0]);){await check(s);cinfo();await wait(100)}}catch{note='Die Verbindung ist abgebrochen. Tippe auf „Weiter prüfen“.'}
  if(!open().length)set('run',false);running=false;try{lock?.release()}catch{}cinfo(note)}
 
@@ -166,7 +169,7 @@ async function load(){const m=$('pl').value.match(/playlist[/:]([A-Za-z0-9]{22})
 
 $('toSet').onclick=()=>show('vSet');$('back').onclick=()=>{if(playing)pause();list();show('vList')};$('back2').onclick=$('back3').onclick=()=>{list();show('vList')};
 $('new').onclick=$('toHelp').onclick=$('set2help').onclick=()=>{$('cmsg').hidden=true;show('vHelp')};$('help2set').onclick=()=>show('vSet');
-$('chk').onclick=()=>{if(running){running=false;set('run',false);$('chk').textContent='Wird angehalten …';return}if(!open().length){for(const s of songs)delete chk[s.i];set('chk',chk)}run()};
+$('chk').onclick=()=>{if(running){running=false;set('run',false);$('chk').textContent='Wird angehalten …';return}if(!open().length){for(const s of late().length?late():songs)delete chk[s.i];set('chk',chk)}run()};
 $('uns').ontoggle=()=>{if($('uns').open)unsure()};$('copy2').onclick=async()=>{let x='Adresse kopiert.';try{await navigator.clipboard.writeText(URI)}catch{x='Bitte die Adresse von Hand markieren und kopieren.'}$('cmsg').textContent=x;$('cmsg').hidden=false};
 $('rand').onclick=()=>draw(false);$('next').onclick=()=>draw(true);$('prev').onclick=()=>{if(past.length)go(past.pop())};
 $('reset').onclick=()=>{done.clear();past=[];set('done',[]);list()};$('play').onclick=()=>playing?pause():play();
