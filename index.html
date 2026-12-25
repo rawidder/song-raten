@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Song-Raten</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f3f49">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f3f49;--ink:#fdf3e1;--red:#f2694b;--card:#1a5561;--line:#fdf3e166;--btn:#fdf3e1;--bt:#0f3f49}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:20px 16px 48px}
+h1,h2{font-weight:800;line-height:1.05;margin:0}h1{font-size:36px}h2{font-size:26px}h3{margin:0;font-size:19px}p{margin:8px 0}
+button,.btn{font:500 16px/1.2 Rubik,system-ui,sans-serif;min-height:48px;padding:12px 18px;border-radius:12px;border:2px solid var(--btn);background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
+button:disabled{opacity:.5}.full{background:var(--red);border-color:var(--red);color:#1c0e09;font-weight:700}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.disc{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,var(--red) 0 33%,#0000 33.5%),repeating-radial-gradient(circle,#171114 0 3px,#332a2f 4px 5px);color:#1c0e09;font-weight:800;border:0;padding:0;width:100%}
+#vList{max-width:460px;margin:auto}#start{width:min(100%,46vh);margin:28px auto;font-size:26px}#info{text-align:center}#vList .full{min-height:60px;font-size:20px}
+#vSong{max-width:460px;margin:auto}
+#play{width:min(100%,46vh);margin:16px auto;position:relative;overflow:hidden}#play svg{width:15%;fill:#1c0e09;position:relative}
+#play::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff3 0 25deg,#fff0 60deg 180deg,#fff3 205deg,#fff0 240deg)}
+#play.on::before{animation:r 2s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+#ans{background:#fdf3e1;color:#0f3f49;border-radius:16px;padding:18px;margin:14px 0;text-align:center;overflow-wrap:anywhere}
+#who{font-size:20px;font-weight:500}#what{font-size:28px;font-weight:800;line-height:1.15}#year{font-size:52px;font-weight:800;line-height:1.1;margin-top:10px}
+.wide{width:100%;margin-bottom:10px}.link{border:0;width:100%;text-decoration:underline;opacity:.85}
+.note{background:var(--card);border-radius:12px;padding:12px 14px;font-weight:500}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:14px 0;display:grid;gap:12px}
+.card ol{margin:0;padding-left:22px}label{display:grid;gap:4px;font-weight:500}
+input,select{font:16px/1.4 Rubik,system-ui,sans-serif;padding:11px;border:2px solid var(--line);border-radius:10px;background:#0c333b;color:var(--ink);width:100%}
+code{overflow-wrap:anywhere;font-size:15px}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important}}
+</style></head><body><main>
+<section id="vList"><header><h1>Song-Raten</h1><button id="toSet">Einrichten</button></header>
+<div class="disc" id="start" aria-hidden="true"></div><button class="full wide" id="rand">Spiel starten</button><button class="wide" id="reset">Neue Runde</button><p id="info"></p></section>
+<section id="vSong" hidden><header><h2 id="num"></h2><button id="back">Startseite</button></header>
+<button class="disc" id="play"></button>
+<p class="note" id="err" role="alert" hidden></p>
+<a class="btn wide" id="open" target="_blank" rel="noopener" href="https://open.spotify.com" hidden>Spotify öffnen</a>
+<div id="ans" aria-live="polite" hidden><div id="who"></div><div id="what"></div><div id="year"></div></div>
+<button class="full wide" id="reveal"></button><button class="wide" id="fix" hidden>Jahr korrigieren</button>
+<form id="ff" class="card" hidden><label>Richtiges Jahr<input id="fy" inputmode="numeric" maxlength="4"></label><button class="full">Speichern</button></form>
+<button class="wide" id="next">Nächster Song</button><button class="link" id="prev">Voriger Song</button></section>
+<section id="vSet" hidden><header><h2>Einrichten</h2><button id="back2">Zum Spiel</button></header>
+<p id="msg" class="note" role="status" hidden></p>
+<div class="card"><h3>Mit Spotify verbinden</h3><p id="state"></p>
+<div>Diese Adresse bei Spotify als „Redirect URI“ eintragen:<br><code id="uri"></code></div><button id="copy">Adresse kopieren</button>
+<label>Client-ID<input id="cid" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="full" id="login">Mit Spotify verbinden</button></div>
+<div class="card"><h3>Playlist laden</h3><label>Link zur Playlist<input id="pl" autocomplete="off"></label><button class="full" id="load">Songs laden</button></div>
+<div class="card"><h3>Wo soll die Musik spielen?</h3><label>Gerät<select id="dev"><option value="">Automatisch</option></select></label><button id="devs">Geräte suchen</button></div>
+</section></main><script>
+{
+const $=i=>document.getElementById(i),SEED=[{"i": "3BQHpFgAp4l80e1XslIjNI", "a": "The Beatles", "t": "Yesterday", "y": "1965"}, {"i": "6pZbFWNVNl51rCcGIuHOde", "a": "Fury In The Slaughterhouse", "t": "Won't Forget These Days", "y": "1990"}, {"i": "6Ua0gtGncAqS5nfBrgcWU9", "a": "Fury In The Slaughterhouse", "t": "Every Generation Got Its Own Disease", "y": "1993"}, {"i": "2ENexcMEMsYk0rVJigVD3i", "a": "Rihanna", "t": "Only Girl (In The World)", "y": "2010"}, {"i": "2C8ymluZHrPz34w5tfk5QD", "a": "Westernhagen", "t": "Sexy", "y": "1989"}, {"i": "5QRkWkMabF6HJmQQm2HBVX", "a": "Sportfreunde Stiller", "t": "Ein Kompliment", "y": "2002"}, {"i": "2PfEAFaaLabTXfmlV58LIj", "a": "Herbert Grönemeyer", "t": "Männer", "y": "1984"}, {"i": "4hYinIaRxdaoEFSQni6K6I", "a": "Wir sind Helden", "t": "Nur ein Wort", "y": "2005"}, {"i": "5KSzv6Ho2Xw1k61SpM3l5n", "a": "Die Toten Hosen", "t": "Wannsee", "y": "2017"}, {"i": "7A4KdLy1DXOOC5fhIdDuHz", "a": "Peter Fox", "t": "Haus am See", "y": "2008"}, {"i": "3z4ePZgAz36X90QSBT7dm1", "a": "Bosse", "t": "Schönste Zeit", "y": "2013"}, {"i": "7zPy2BuFkdUrlBQJasUC1o", "a": "Wanda", "t": "Bologna", "y": "2014"}, {"i": "1vb6REmvWiCWFkj7zHR8QE", "a": "Peter Fox", "t": "Stadtaffe", "y": "2008"}, {"i": "0eLYvViVpIkau96EI76L6z", "a": "Kraftklub", "t": "Schüsse in die Luft", "y": "2014"}, {"i": "6fw12s3vAJQAt7lbICodwC", "a": "Gloria Gaynor", "t": "I Will Survive", "y": "1978"}, {"i": "0qemIQjSxcKyf42VPfZnfa", "a": "Bee Gees", "t": "Night Fever", "y": "1977"}, {"i": "7GK2KVYH8FrTC9zehmjVMd", "a": "Anita Ward", "t": "Ring My Bell", "y": "1979"}, {"i": "0GjEhVFGZW8afUYGChu3Rr", "a": "ABBA", "t": "Dancing Queen", "y": "1976"}, {"i": "3pbtBomO4Zt5gGiqsYeiBH", "a": "Diana Ross", "t": "Upside Down", "y": "1980"}, {"i": "2IvetNzSZMH5gwjInoyr18", "a": "The Weather Girls", "t": "It's Raining Men", "y": "1982"}, {"i": "3WMbD1OyfKuwWDWMNbPQ4g", "a": "Boney M.", "t": "Daddy Cool", "y": "1976"}, {"i": "34jtsFqKNRSJFa0r6ZRqQh", "a": "Indeep", "t": "Last Night a D.J. Saved My Life", "y": "1982"}, {"i": "0ntQJM78wzOLVeCUAW7Y45", "a": "Kings of Leon", "t": "Sex on Fire", "y": "2008"}];
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}};
+const URI=location.origin+location.pathname.replace(/index\.html$/,'');
+let songs=get('songs',null)||SEED,done=new Set(get('done',[])),years=get('years',{}),cur=0,step=0,playing=false,past=[],tok=get('tok',null),seq=0;
+const seedY=Object.fromEntries(SEED.map(s=>[s.i,s.y]));
+const ICON={play:'<svg viewBox="0 0 10 10"><path d="M1.5 0 10 5 1.5 10z"/></svg>',pause:'<svg viewBox="0 0 10 10"><path d="M1 0h3v10H1zM6 0h3v10H6z"/></svg>'};
+const err=(t,link)=>{$('err').hidden=!t;$('err').textContent=t||'';$('open').hidden=!link};
+const say=t=>{$('msg').hidden=!t;$('msg').textContent=t};
+function show(v){for(const i of['vList','vSong','vSet'])$(i).hidden=i!==v;scrollTo(0,0)}
+const left=()=>songs.filter(s=>!done.has(s.i));
+function list(){const n=left().length;$('info').textContent=!tok?'Zum Abspielen zuerst unter „Einrichten“ mit Spotify verbinden.':n?`Noch ${n} von ${songs.length} Songs im Stapel`:'Alle Songs sind gespielt. Starte eine neue Runde.';
+ $('rand').textContent=done.size?'Weiterspielen':'Spiel starten';$('rand').disabled=!n;$('reset').hidden=!done.size}
+const year=s=>years[s.i]||seedY[s.i]||s.o||s.y||'?';
+function song(){const s=songs[cur];$('num').textContent=`Noch ${left().length} Songs`;$('prev').hidden=!past.length;$('play').innerHTML=playing?ICON.pause:ICON.play;$('play').className='disc'+(playing?' on':'');$('play').setAttribute('aria-label',playing?'Pause':'Abspielen');
+ $('ans').hidden=!step;$('who').textContent=step?s.a:'';$('what').textContent=step?s.t:'';$('year').hidden=step<2;$('year').textContent=step>1?year(s):'';
+ $('reveal').hidden=step>1;$('reveal').textContent=step?'Erscheinungsjahr zeigen':'Interpret und Titel zeigen';$('fix').hidden=step<2;$('next').className='wide'+(step>1?' full':'')}
+function go(i){const was=playing;cur=i;step=0;playing=false;done.add(songs[i].i);set('done',[...done]);err('');$('ff').hidden=true;show('vSong');song();lookup(songs[i]);if(tok)play();else if(was)pause()}
+function draw(keep){const o=left();if(!o.length){if(playing)pause();list();return show('vList')}if(keep)past.push(cur);go(songs.indexOf(o[Math.floor(Math.random()*o.length)]))}
+
+// Originaljahr bei MusicBrainz nachsehen (Alben auf Spotify sind oft Neuauflagen)
+const norm=x=>x.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'');
+async function lookup(s){if(s.o||years[s.i]||seedY[s.i])return;
+ try{const q=x=>'"'+x.replace(/["\\]/g,' ')+'"',a=s.a.split(', ')[0];
+  const r=await fetch('https://musicbrainz.org/ws/2/recording?fmt=json&limit=100&query='+encodeURIComponent(`recording:${q(s.t)} AND artist:${q(a)}`));if(!r.ok)return;
+  const y=((await r.json()).recordings||[]).filter(x=>norm(x.title)===norm(s.t)&&(x['artist-credit']||[]).some(c=>norm(c.name)===norm(a))).map(x=>+(x['first-release-date']||'').slice(0,4)).filter(v=>v>1900);
+  const m=Math.min(...y,+s.y||9999);if(m<9999){s.o=String(m);set('songs',songs);if(step<2&&s===songs[cur])song()}}catch{}}
+
+// Anmeldung (PKCE, ohne Geheimschlüssel)
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function login(){const id=$('cid').value.trim();if(!/^[0-9a-f]{32}$/i.test(id))return say('Die Client-ID besteht aus 32 Zeichen. Bitte noch einmal kopieren.');
+ set('cid',id);set('pl',$('pl').value);const v=b64(crypto.getRandomValues(new Uint8Array(48))),st=b64(crypto.getRandomValues(new Uint8Array(12)));set('pk',{v,st});
+ const c=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:URI,code_challenge_method:'S256',code_challenge:c,state:st,scope:'user-modify-playback-state user-read-playback-state playlist-read-private playlist-read-collaborative'})}
+async function token(p){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({client_id:get('cid',''),...p})});
+ if(!r.ok){if(r.status===400||r.status===401){tok=null;set('tok',null)}throw{s:401}}
+ const j=await r.json();tok={a:j.access_token,r:j.refresh_token||tok?.r,e:Date.now()+(j.expires_in-60)*1000};set('tok',tok)}
+let ref=null;const fresh=()=>ref||=token({grant_type:'refresh_token',refresh_token:tok.r}).finally(()=>ref=null);
+async function api(path,o={},again){if(!tok)throw{s:401};if(Date.now()>tok.e)await fresh();
+ const r=await fetch('https://api.spotify.com/v1'+path,{...o,headers:{Authorization:'Bearer '+tok.a,...(o.body?{'Content-Type':'application/json'}:{})}});
+ if(r.status===401&&!again){await fresh();return api(path,o,true)}
+ const x=await r.text();let j=null;try{j=JSON.parse(x)}catch{}
+ if(!r.ok)throw{s:r.status,m:j?.error?.message||'',w:+r.headers.get('Retry-After')||0};return j}
+function why(e){if(e?.s===401)return'Bitte unter „Einrichten“ mit Spotify verbinden.';
+ if(e?.s===404)return'Spotify schläft gerade. Öffne Spotify, spiele kurz irgendeinen Song an und komm dann hierher zurück.';
+ if(e?.s===403)return'Spotify erlaubt das nicht. Nötig sind Premium und ein Konto, das für die Client-ID freigegeben ist.'+(e.m?' Meldung: '+e.m:'');
+ if(e?.s===429)return'Zu viele Anfragen an Spotify. Bitte kurz warten.';return'Keine Verbindung zu Spotify. Bitte noch einmal versuchen.'}
+const devices=async()=>((await api('/me/player/devices'))?.devices||[]).filter(d=>d.id&&!d.is_restricted);
+async function play(){const n=++seq,id=songs[cur].i,body=JSON.stringify({uris:['spotify:track:'+id]}),put=d=>api('/me/player/play'+(d?'?device_id='+encodeURIComponent(d):''),{method:'PUT',body});
+ err('');playing=true;song();
+ try{const w=get('dev','');try{await put(w)}catch(e){if(e?.s!==404)throw e;const D=await devices(),d=D.find(x=>x.id===w)||D.find(x=>x.is_active)||D.find(x=>x.type==='Smartphone')||D[0];if(!d)throw e;if(n===seq)await put(d.id)}}
+ catch(e){if(n===seq){playing=false;song();err(why(e),e?.s===404)}}}
+async function pause(){++seq;playing=false;song();try{await api('/me/player/pause',{method:'PUT'})}catch{}}
+const clean=t=>t.replace(/\s+-\s+[^-]*\b(remaster(ed)?|version|mix|edit|soundtrack|mono|stereo|single|live)\b.*$/i,'').replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/i,'').trim()||t;
+async function load(){const m=$('pl').value.match(/playlist[/:]([A-Za-z0-9]{22})/);if(!m)return say('Das ist kein Link zu einer Spotify-Playlist.');set('pl',$('pl').value);
+ $('load').disabled=true;const out=[],seen=new Set();let total=1;
+ try{for(let o=0;o<total;o+=100){const j=await api(`/playlists/${m[1]}/items?limit=100&offset=${o}`);total=j.total||0;
+   for(const x of j.items||[]){const t=x.item||x.track;if(!t?.id||t.type==='episode'||seen.has(t.id))continue;seen.add(t.id);out.push({i:t.id,a:(t.artists||[]).map(a=>a.name).join(', '),t:clean(t.name),y:(t.album?.release_date||'').slice(0,4)})}
+   say(`${Math.min(o+100,total)} von ${total} geladen …`)}
+  if(!out.length)throw{s:403};songs=out;set('songs',songs);cur=0;past=[];list();say(`Fertig: ${out.length} Songs sind in der App.`)}
+ catch(e){say(e?.s===403||e?.s===404?'Spotify gibt die Songs nur für eigene Playlists heraus. Lösung: In Spotify bei der Playlist „…“ → „Zu anderer Playlist hinzufügen“ → „Neue Playlist“ wählen und hier den Link der neuen Playlist einfügen.':why(e))}
+ $('load').disabled=false}
+
+$('toSet').onclick=()=>show('vSet');$('back').onclick=()=>{if(playing)pause();list();show('vList')};$('back2').onclick=()=>{list();show('vList')};
+$('rand').onclick=()=>draw(false);$('next').onclick=()=>draw(true);$('prev').onclick=()=>{if(past.length)go(past.pop())};
+$('reset').onclick=()=>{done.clear();past=[];set('done',[]);list()};$('play').onclick=()=>playing?pause():play();
+$('reveal').onclick=()=>{step++;song()};
+$('fix').onclick=()=>{$('ff').hidden=false;$('fy').value=year(songs[cur]);$('fy').focus()};
+$('ff').onsubmit=e=>{e.preventDefault();const v=$('fy').value.trim();if(!/^\d{4}$/.test(v))return;years[songs[cur].i]=v;set('years',years);$('ff').hidden=true;song()};
+$('login').onclick=login;$('load').onclick=load;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(URI);say('Adresse kopiert.')}catch{say('Bitte die Adresse von Hand markieren und kopieren.')}};
+$('devs').onclick=async()=>{try{const D=await devices();$('dev').replaceChildren(new Option('Automatisch',''),...D.map(d=>new Option(d.name,d.id)));$('dev').value=D.some(d=>d.id===get('dev',''))?get('dev',''):'';say(D.length?D.length+' Gerät(e) gefunden. Bitte auswählen.':'Kein Gerät gefunden. Spotify öffnen, kurz etwas abspielen und noch einmal suchen.')}catch(e){say(why(e))}};
+$('dev').onchange=()=>set('dev',$('dev').value);
+const state=()=>$('state').textContent=tok?'Verbunden.':'Noch nicht verbunden.';
+$('uri').textContent=URI;$('cid').value=get('cid','')||'d35a86b8c33247c1b612d9ac176924ac';$('pl').value=get('pl','https://open.spotify.com/playlist/44WEWPzzw4YruDwa1gu18g');state();list();
+(async()=>{const q=new URLSearchParams(location.search),pk=get('pk',null);if(!q.has('code')&&!q.has('error'))return;history.replaceState(null,'',URI);show('vSet');
+ if(q.has('error')||!pk||q.get('state')!==pk.st)return say('Die Anmeldung wurde abgebrochen. Bitte noch einmal versuchen.');
+ set('pk',null);try{await token({grant_type:'authorization_code',code:q.get('code'),redirect_uri:URI,code_verifier:pk.v});state();list();say('Verbunden. Jetzt unten die Songs laden.')}catch{say('Die Anmeldung hat nicht geklappt. Stimmen Client-ID und Adresse genau überein?')}})();
+}
+</script></body></html>
