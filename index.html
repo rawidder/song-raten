@@ -1,26 +1,26 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Song-Raten</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f3f49">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3f49">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0f3f49;--ink:#fdf3e1;--red:#f2694b;--card:#1a5561;--line:#fdf3e166;--btn:#fdf3e1;--bt:#0f3f49}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1000px;margin:auto;padding:20px 16px 48px}
+main{max-width:1000px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 h1,h2{font-weight:800;line-height:1.05;margin:0}h1{font-size:36px}h2{font-size:26px}h3{margin:0;font-size:19px}p{margin:8px 0}
 button,.btn{font:500 16px/1.2 Rubik,system-ui,sans-serif;min-height:48px;padding:12px 18px;border-radius:12px;border:2px solid var(--btn);background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation}
 button:disabled{opacity:.5}.full{background:var(--red);border-color:var(--red);color:#1c0e09;font-weight:700}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .disc{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,var(--red) 0 33%,#0000 33.5%),repeating-radial-gradient(circle,#171114 0 3px,#332a2f 4px 5px);color:#1c0e09;font-weight:800;border:0;padding:0;width:100%}
-#vList{max-width:460px;margin:auto}#start{width:min(100%,46vh);margin:28px auto;font-size:26px}#info{text-align:center}#vList .full{min-height:60px;font-size:20px}
+#vList{max-width:460px;margin:auto}#start{width:min(70%,36vh);width:min(70%,36svh);margin:20px auto;font-size:26px}#info{text-align:center}#vList .full{min-height:60px;font-size:20px}
 #vSong{max-width:460px;margin:auto}
-#play{width:min(100%,46vh);margin:16px auto;position:relative;overflow:hidden}#play svg{width:15%;fill:#1c0e09;position:relative}
+#play{width:min(60%,28vh);width:min(60%,28svh);margin:10px auto 14px;position:relative;overflow:hidden}#play svg{width:15%;fill:#1c0e09;position:relative}
 #play::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fff3 0 25deg,#fff0 60deg 180deg,#fff3 205deg,#fff0 240deg)}
 #play.on::before{animation:r 2s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
-#ans{background:#fdf3e1;color:#0f3f49;border-radius:16px;padding:18px;margin:14px 0;text-align:center;overflow-wrap:anywhere}
-#who{font-size:20px;font-weight:500}#what{font-size:28px;font-weight:800;line-height:1.15}#year{font-size:52px;font-weight:800;line-height:1.1;margin-top:10px}
-.wide{width:100%;margin-bottom:10px}.link{border:0;width:100%;text-decoration:underline;opacity:.85}
+#ans{background:#fdf3e1;color:#0f3f49;border-radius:16px;padding:12px 16px;margin:0 0 12px;text-align:center;overflow-wrap:anywhere}
+#who{font-size:20px;font-weight:500}#what{font-size:25px;font-weight:800;line-height:1.15}#year{font-size:44px;font-weight:800;line-height:1.1;margin-top:4px}
+.wide{width:100%;margin-bottom:10px}.two{display:flex}.link{border:0;flex:1;padding:8px;text-decoration:underline;opacity:.85}
 .note{background:var(--card);border-radius:12px;padding:12px 14px;font-weight:500}
 .card{background:var(--card);border-radius:16px;padding:16px;margin:14px 0;display:grid;gap:12px}
 .card ol{margin:0;padding-left:22px}label{display:grid;gap:4px;font-weight:500}
@@ -35,9 +35,9 @@ code{overflow-wrap:anywhere;font-size:15px}a{color:inherit}
 <p class="note" id="err" role="alert" hidden></p>
 <a class="btn wide" id="open" target="_blank" rel="noopener" href="https://open.spotify.com" hidden>Spotify öffnen</a>
 <div id="ans" aria-live="polite" hidden><div id="who"></div><div id="what"></div><div id="year"></div></div>
-<button class="full wide" id="reveal"></button><button class="wide" id="fix" hidden>Jahr korrigieren</button>
-<form id="ff" class="card" hidden><label>Richtiges Jahr<input id="fy" inputmode="numeric" maxlength="4"></label><button class="full">Speichern</button></form>
-<button class="wide" id="next">Nächster Song</button><button class="link" id="prev">Voriger Song</button></section>
+<button class="full wide" id="reveal"></button>
+
+<button class="wide" id="next">Nächster Song</button><div class="two"><button class="link" id="prev">Voriger Song</button><button class="link" id="fix" hidden>Jahr korrigieren</button></div><form id="ff" class="card" hidden><label>Richtiges Jahr<input id="fy" inputmode="numeric" maxlength="4"></label><button class="full">Speichern</button></form></section>
 <section id="vSet" hidden><header><h2>Einrichten</h2><button id="back2">Zum Spiel</button></header>
 <p id="msg" class="note" role="status" hidden></p>
 <div class="card"><h3>Mit Spotify verbinden</h3><p id="state"></p>
@@ -113,7 +113,7 @@ $('toSet').onclick=()=>show('vSet');$('back').onclick=()=>{if(playing)pause();li
 $('rand').onclick=()=>draw(false);$('next').onclick=()=>draw(true);$('prev').onclick=()=>{if(past.length)go(past.pop())};
 $('reset').onclick=()=>{done.clear();past=[];set('done',[]);list()};$('play').onclick=()=>playing?pause():play();
 $('reveal').onclick=()=>{step++;song()};
-$('fix').onclick=()=>{$('ff').hidden=false;$('fy').value=year(songs[cur]);$('fy').focus()};
+$('fix').onclick=()=>{$('ff').hidden=false;$('fy').value=year(songs[cur]);$('fy').focus();$('ff').scrollIntoView({block:'center'})};
 $('ff').onsubmit=e=>{e.preventDefault();const v=$('fy').value.trim();if(!/^\d{4}$/.test(v))return;years[songs[cur].i]=v;set('years',years);$('ff').hidden=true;song()};
 $('login').onclick=login;$('load').onclick=load;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(URI);say('Adresse kopiert.')}catch{say('Bitte die Adresse von Hand markieren und kopieren.')}};
 $('devs').onclick=async()=>{try{const D=await devices();$('dev').replaceChildren(new Option('Automatisch',''),...D.map(d=>new Option(d.name,d.id)));$('dev').value=D.some(d=>d.id===get('dev',''))?get('dev',''):'';say(D.length?D.length+' Gerät(e) gefunden. Bitte auswählen.':'Kein Gerät gefunden. Spotify öffnen, kurz etwas abspielen und noch einmal suchen.')}catch(e){say(why(e))}};
