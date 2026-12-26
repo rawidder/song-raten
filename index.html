@@ -162,7 +162,7 @@ design(designNo);
 <progress id="prog" max="1" value="0" aria-label="Fortschritt der Prüfung" hidden></progress><p id="cinfo"></p><button class="full" id="chk">Jahre prüfen</button>
 <details id="uns" hidden><summary id="unsT"></summary><div id="unsL"></div></details></div>
 <div class="card"><h3>Wo soll die Musik spielen?</h3><label>Gerät<select id="dev"></select></label><button id="devs">Geräte suchen</button><p id="dinfo" role="status" hidden></p><p><b>Sonos:</b> Spotify lässt andere Apps keine Sonos-Boxen steuern. Lass hier das Handy eingestellt und schick den Ton per AirPlay: Kontrollzentrum öffnen, bei der Musik auf das AirPlay-Symbol tippen und die Box wählen.</p></div>
-<p id="ver">Version 15</p></section></main><script>
+<p id="ver">Version 16</p></section></main><script>
 {
 const $=i=>document.getElementById(i),SEED=[{"i": "3BQHpFgAp4l80e1XslIjNI", "a": "The Beatles", "t": "Yesterday", "y": "1965"}, {"i": "6pZbFWNVNl51rCcGIuHOde", "a": "Fury In The Slaughterhouse", "t": "Won't Forget These Days", "y": "1990"}, {"i": "6Ua0gtGncAqS5nfBrgcWU9", "a": "Fury In The Slaughterhouse", "t": "Every Generation Got Its Own Disease", "y": "1993"}, {"i": "2ENexcMEMsYk0rVJigVD3i", "a": "Rihanna", "t": "Only Girl (In The World)", "y": "2010"}, {"i": "2C8ymluZHrPz34w5tfk5QD", "a": "Westernhagen", "t": "Sexy", "y": "1989"}, {"i": "5QRkWkMabF6HJmQQm2HBVX", "a": "Sportfreunde Stiller", "t": "Ein Kompliment", "y": "2002"}, {"i": "2PfEAFaaLabTXfmlV58LIj", "a": "Herbert Grönemeyer", "t": "Männer", "y": "1984"}, {"i": "4hYinIaRxdaoEFSQni6K6I", "a": "Wir sind Helden", "t": "Nur ein Wort", "y": "2005"}, {"i": "5KSzv6Ho2Xw1k61SpM3l5n", "a": "Die Toten Hosen", "t": "Wannsee", "y": "2017"}, {"i": "7A4KdLy1DXOOC5fhIdDuHz", "a": "Peter Fox", "t": "Haus am See", "y": "2008"}, {"i": "3z4ePZgAz36X90QSBT7dm1", "a": "Bosse", "t": "Schönste Zeit", "y": "2013"}, {"i": "7zPy2BuFkdUrlBQJasUC1o", "a": "Wanda", "t": "Bologna", "y": "2014"}, {"i": "1vb6REmvWiCWFkj7zHR8QE", "a": "Peter Fox", "t": "Stadtaffe", "y": "2008"}, {"i": "0eLYvViVpIkau96EI76L6z", "a": "Kraftklub", "t": "Schüsse in die Luft", "y": "2014"}, {"i": "6fw12s3vAJQAt7lbICodwC", "a": "Gloria Gaynor", "t": "I Will Survive", "y": "1978"}, {"i": "0qemIQjSxcKyf42VPfZnfa", "a": "Bee Gees", "t": "Night Fever", "y": "1977"}, {"i": "7GK2KVYH8FrTC9zehmjVMd", "a": "Anita Ward", "t": "Ring My Bell", "y": "1979"}, {"i": "0GjEhVFGZW8afUYGChu3Rr", "a": "ABBA", "t": "Dancing Queen", "y": "1976"}, {"i": "3pbtBomO4Zt5gGiqsYeiBH", "a": "Diana Ross", "t": "Upside Down", "y": "1980"}, {"i": "2IvetNzSZMH5gwjInoyr18", "a": "The Weather Girls", "t": "It's Raining Men", "y": "1982"}, {"i": "3WMbD1OyfKuwWDWMNbPQ4g", "a": "Boney M.", "t": "Daddy Cool", "y": "1976"}, {"i": "34jtsFqKNRSJFa0r6ZRqQh", "a": "Indeep", "t": "Last Night a D.J. Saved My Life", "y": "1982"}, {"i": "0ntQJM78wzOLVeCUAW7Y45", "a": "Kings of Leon", "t": "Sex on Fire", "y": "2008"}];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('sr_'+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem('sr_'+k,JSON.stringify(v))}catch{}};
@@ -281,13 +281,13 @@ async function wake(){if(!asleep||$('vSong').hidden)return;for(let i=0;i<4&&asle
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 if(/iPhone|iPad|Android/.test(navigator.userAgent)){$('open').href='spotify://';$('open').removeAttribute('target')}
 const clean=t=>t.replace(/\s+-\s+[^-]*\b(remaster(ed)?|version|mix|edit|soundtrack|mono|stereo|single|live)\b.*$/i,'').replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/i,'').trim()||t;
-// Die letzten 5 Playlisten mit Namen, neueste zuerst
+// Die letzten 10 Playlisten mit Namen, neueste zuerst
 const plId=x=>(x.match(/playlist[/:]([A-Za-z0-9]{22})/)||[])[1];
 const plName=async id=>{try{return(await api(`/playlists/${id}?fields=name`))?.name||''}catch{return''}};
 function recent(){const L=get('recent',[]),id=plId($('pl').value);$('recL').hidden=!L.length;
  $('rec').replaceChildren(new Option('Playlist auswählen …',''),...L.map(p=>new Option(`${p.name} (${p.n} Songs)`,p.id)));$('rec').value=L.some(p=>p.id===id)?id:''}
 function remember(id,name,n){const L=get('recent',[]),old=L.find(p=>p.id===id);
- set('recent',[{id,name:name||old?.name||'Playlist vom '+new Date().toLocaleDateString('de-DE'),n},...L.filter(p=>p.id!==id)].slice(0,5));recent()}
+ set('recent',[{id,name:name||old?.name||'Playlist vom '+new Date().toLocaleDateString('de-DE'),n},...L.filter(p=>p.id!==id)].slice(0,10));recent()}
 // Schon vor dieser Version geladene Playlist nachtragen
 async function firstRecent(){const id=plId(get('pl','')||'');if(!tok||!id||get('recent',[]).length||!get('songs',null))return;const n=songs.length,name=await plName(id);if(name&&!get('recent',[]).length)remember(id,name,n)}
 const psay=x=>{$('plMsg').hidden=!x;$('plMsg').textContent=x};
